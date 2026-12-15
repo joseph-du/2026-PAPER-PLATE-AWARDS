@@ -169,11 +169,21 @@ function build(){
   GR.forEach((t,i)=>L.push(t+": "+(groups[i].trim()||"(blank)")));
   return L.join("\n");
 }
+const ENDPOINT="https://script.google.com/macros/s/AKfycbwomD_bhfFcEOUPxJ25QE8-fz5xRS_rgBUHprvqtt6e-8Ht8pzXD8KONkbaVtqva2M/exec";
+async function send(){
+  await fetch(ENDPOINT,{
+    method:"POST",
+    mode:"no-cors",
+    headers:{"Content-Type":"text/plain;charset=utf-8"},
+    body:JSON.stringify({voter:voter.trim(),picks,groups})
+  });
+}
 $("finish").addEventListener("click",()=>{
   const msg=$("msg");
   if(!voter.trim()){msg.textContent="Please type your name at the top first.";$("voter").focus();return}
   const blanks=picks.filter(x=>!x).length;
   msg.textContent=blanks?("Heads up: "+blanks+" award"+(blanks>1?"s are":" is")+" still blank. You can go back and fill them in, or send as is."):"All awards are filled in. Nice.";
+  try{await send();msg.textContent+=(blanks?" ":"")+"Submission sent."; }catch(e){msg.textContent+=" Submission could not be sent; please copy your answers instead."}
   $("ta").value=build();$("out").style.display="block";
   if(navigator.share)$("share").hidden=false;
   $("out").scrollIntoView({behavior:"smooth",block:"nearest"});
